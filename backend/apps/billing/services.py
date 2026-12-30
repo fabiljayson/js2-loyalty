@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from apps.audit.services import log_action
 
-from .models import PaymentTransaction, Subscription, SubscriptionEvent
+from .models import Invoice, PaymentTransaction, Subscription, SubscriptionEvent
 
 
 def get_or_create_pending_subscription(*, merchant, plan):
@@ -104,6 +104,19 @@ def confirm_manual_payment(*, payment, admin_user, request=None):
             actor=admin_user,
             metadata={"payment_id": str(payment.id)},
         )
+        Invoice.objects.create(
+            merchant=subscription.merchant,
+            subscription=subscription,
+            payment=payment,
+            invoice_number=f"INV-{payment.id}",
+            period_start=subscription.current_period_start,
+            period_end=subscription.current_period_end,
+            amount=subscription.plan.price,
+            currency=subscription.plan.currency,
+            tax=0,
+            total=subscription.plan.price,
+            status=Invoice.Status.PAID,
+        )
         log_action(
             request=request,
             action="payment.confirmed",
@@ -114,3 +127,41 @@ def confirm_manual_payment(*, payment, admin_user, request=None):
             merchant=subscription.merchant,
         )
         return payment
+
+
+GRACE_PERIOD_DAYS = 7
+
+
+def sync_subscription_state(subscription):
+    if subscription.status != Subscription.Status.ACTIVE or subscription.current_period_end is None:
+        return subscription
+    now = timezone.now()
+    if now <= subscription.current_period_end:
+        return subscription
+    grace_end = subscription.current_period_end + timedelta(days=GRACE_PERIOD_DAYS)
+    new_status = (
+        Subscription.Status.GRACE_PERIOD if now <= grace_end else Subscription.Status.EXPIRED
+    )
+    old_status = subscription.status
+    subscription.status = new_status
+    subscription.grace_period_end = grace_end
+    subscription.save(update_fields=["status", "grace_period_end", "updated_at"])
+    SubscriptionEvent.objects.create(
+        subscription=subscription,
+        event_type="subscription_state_synced",
+        from_status=old_status,
+        to_status=new_status,
+        metadata={"current_period_end": subscription.current_period_end.isoformat()},
+    )
+    return subscription
+
+
+def plan_limit_for(merchant, key):
+    subscription = (
+        Subscription.objects.filter(merchant=merchant, status=Subscription.Status.ACTIVE)
+        .select_related("plan")
+        .first()
+    )
+    if subscription is None:
+        return None
+    return subscription.plan.limits.get(key)

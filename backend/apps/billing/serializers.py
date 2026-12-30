@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import PaymentTransaction, Subscription, SubscriptionPlan
+from .models import Invoice, PaymentTransaction, Subscription, SubscriptionPlan
 
 
 class SubscriptionPlanSerializer(serializers.ModelSerializer):
@@ -52,4 +52,21 @@ class PaymentTransactionSerializer(serializers.ModelSerializer):
             "payer_phone",
             "created_at",
             "confirmed_at",
+        ]
+
+
+class InvoiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Invoice
+        fields = [
+            "id",
+            "invoice_number",
+            "period_start",
+            "period_end",
+            "amount",
+            "currency",
+            "tax",
+            "total",
+            "status",
+            "issued_at",
         ]

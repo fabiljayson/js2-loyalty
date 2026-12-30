@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.audit.services import log_action
+from apps.billing.services import plan_limit_for
 from apps.merchants.invites import _admin_membership, _error
 from apps.merchants.models import MerchantLocation
 
@@ -55,6 +56,14 @@ class MerchantLocationListCreateView(APIView):
         if membership is None:
             return _error(
                 "MERCHANT_NOT_FOUND", "No merchant membership found.", status.HTTP_404_NOT_FOUND
+            )
+        limit = plan_limit_for(membership.merchant, "max_locations")
+        if (
+            limit is not None
+            and MerchantLocation.objects.filter(merchant=membership.merchant).count() >= limit
+        ):
+            return _error(
+                "PLAN_LIMIT", "Location limit reached for your plan.", status.HTTP_400_BAD_REQUEST
             )
         serializer = MerchantLocationSerializer(
             data=request.data, context={"merchant": membership.merchant}

@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.accounts.serializers import UserSerializer
 from apps.audit.services import log_action
+from apps.billing.services import plan_limit_for
 from apps.merchants.models import MerchantMembership
 from apps.merchants.serializers import MerchantSerializer
 
@@ -70,6 +71,20 @@ class StaffInviteCreateView(APIView):
                 "MEMBERSHIP_EXISTS",
                 "This user is already a member of the merchant.",
                 status.HTTP_400_BAD_REQUEST,
+            )
+
+        staff_limit = plan_limit_for(membership.merchant, "max_staff_members")
+        if (
+            staff_limit is not None
+            and MerchantMembership.objects.filter(
+                merchant=membership.merchant,
+                role=MerchantMembership.Role.STAFF,
+                status=MerchantMembership.Status.ACTIVE,
+            ).count()
+            >= staff_limit
+        ):
+            return _error(
+                "PLAN_LIMIT", "Staff limit reached for your plan.", status.HTTP_400_BAD_REQUEST
             )
 
         user = User.objects.filter(email__iexact=email).first()

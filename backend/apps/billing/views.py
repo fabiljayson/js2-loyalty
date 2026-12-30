@@ -6,8 +6,9 @@ from rest_framework.views import APIView
 from apps.merchants.invites import _admin_membership, _error
 from common.permissions import IsSuperAdmin
 
-from .models import PaymentTransaction, Subscription, SubscriptionPlan
+from .models import Invoice, PaymentTransaction, Subscription, SubscriptionPlan
 from .serializers import (
+    InvoiceSerializer,
     PaymentTransactionSerializer,
     SubscriptionCreateSerializer,
     SubscriptionPlanSerializer,
@@ -17,6 +18,7 @@ from .services import (
     confirm_manual_payment,
     create_manual_payment,
     get_or_create_pending_subscription,
+    sync_subscription_state,
 )
 
 
@@ -43,6 +45,7 @@ class MerchantSubscriptionView(APIView):
         )
         if subscription is None:
             return Response({"subscription": None})
+        sync_subscription_state(subscription)
         return Response({"subscription": SubscriptionSerializer(subscription).data})
 
     def post(self, request):
@@ -76,6 +79,17 @@ class MerchantSubscriptionView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
+class MerchantInvoiceListView(APIView):
+    def get(self, request):
+        membership = _admin_membership(request)
+        if membership is None:
+            return _error(
+                "MERCHANT_NOT_FOUND", "No merchant membership found.", status.HTTP_404_NOT_FOUND
+            )
+        invoices = Invoice.objects.filter(merchant=membership.merchant).order_by("-issued_at")
+        return Response({"results": InvoiceSerializer(invoices, many=True).data})
 
 
 class AdminPaymentConfirmView(APIView):

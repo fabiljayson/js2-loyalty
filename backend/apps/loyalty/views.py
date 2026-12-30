@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.billing.services import plan_limit_for
 from apps.merchants.invites import _admin_membership, _error
 
 from .models import LoyaltyProgram, StampTransaction
@@ -39,6 +40,19 @@ class MerchantProgramListCreateView(APIView):
         if membership is None:
             return _error(
                 "MERCHANT_NOT_FOUND", "No merchant membership found.", status.HTTP_404_NOT_FOUND
+            )
+        limit = plan_limit_for(membership.merchant, "max_active_programs")
+        if (
+            limit is not None
+            and LoyaltyProgram.objects.filter(
+                merchant=membership.merchant, status=LoyaltyProgram.Status.ACTIVE
+            ).count()
+            >= limit
+        ):
+            return _error(
+                "PLAN_LIMIT",
+                "Active program limit reached for your plan.",
+                status.HTTP_400_BAD_REQUEST,
             )
         serializer = MerchantProgramCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
