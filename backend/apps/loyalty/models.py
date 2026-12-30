@@ -128,3 +128,61 @@ class LoyaltyCard(models.Model):
             models.Index(fields=["customer", "status"]),
             models.Index(fields=["merchant", "status"]),
         ]
+
+
+class StampTransaction(models.Model):
+    class Type(models.TextChoices):
+        EARN = "earn", "Earn"
+        REVERSAL = "reversal", "Reversal"
+        ADJUSTMENT = "adjustment", "Adjustment"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    merchant = models.ForeignKey(
+        "merchants.Merchant", on_delete=models.CASCADE, related_name="stamp_transactions"
+    )
+    card = models.ForeignKey(
+        LoyaltyCard, on_delete=models.CASCADE, related_name="stamp_transactions"
+    )
+    program_version = models.ForeignKey(
+        ProgramVersion, on_delete=models.PROTECT, related_name="stamp_transactions"
+    )
+    rule = models.ForeignKey(
+        LoyaltyRule,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="stamp_transactions",
+    )
+    type = models.CharField(max_length=16, choices=Type.choices, default=Type.EARN, db_index=True)
+    stamps_delta = models.IntegerField()
+    purchase_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    location = models.ForeignKey(
+        "merchants.MerchantLocation",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="stamp_transactions",
+    )
+    actor_user = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="stamp_transactions",
+    )
+    idempotency_key = models.CharField(max_length=120)
+    external_reference = models.CharField(max_length=120, blank=True)
+    occurred_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "stamp_transactions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["merchant", "idempotency_key"], name="unique_stamp_idempotency"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["card", "occurred_at"]),
+            models.Index(fields=["merchant", "occurred_at"]),
+        ]
