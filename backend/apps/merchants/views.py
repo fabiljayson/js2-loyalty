@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.utils import timezone
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -119,6 +119,42 @@ class MerchantMeView(APIView):
         return Response(
             MerchantSerializer(membership.merchant, context={"membership": membership}).data
         )
+
+
+class AdminMerchantListSerializer(serializers.ModelSerializer):
+    owner_email = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Merchant
+        fields = [
+            "id",
+            "slug",
+            "legal_name",
+            "display_name",
+            "status",
+            "country",
+            "email",
+            "owner_email",
+            "created_at",
+        ]
+
+    def get_owner_email(self, obj):
+        owner = obj.memberships.filter(
+            role=MerchantMembership.Role.OWNER, status=MerchantMembership.Status.ACTIVE
+        ).first()
+        return owner.user.email if owner else None
+
+
+class AdminMerchantListView(APIView):
+    permission_classes = [IsSuperAdmin]
+
+    def get(self, request):
+        merchants = (
+            Merchant.objects.filter(deleted_at__isnull=True)
+            .prefetch_related("memberships__user")
+            .order_by("-created_at")
+        )
+        return Response({"results": AdminMerchantListSerializer(merchants, many=True).data})
 
 
 class AdminMerchantStatusView(APIView):

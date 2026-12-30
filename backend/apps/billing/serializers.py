@@ -55,6 +55,26 @@ class PaymentTransactionSerializer(serializers.ModelSerializer):
         ]
 
 
+class PaymentTransactionAdminSerializer(serializers.ModelSerializer):
+    merchant_slug = serializers.CharField(source="merchant.slug", read_only=True)
+    plan_name = serializers.CharField(source="plan.name", read_only=True, default=None)
+
+    class Meta:
+        model = PaymentTransaction
+        fields = [
+            "id",
+            "merchant_slug",
+            "plan_name",
+            "amount",
+            "currency",
+            "provider",
+            "status",
+            "payer_phone",
+            "created_at",
+            "confirmed_at",
+        ]
+
+
 class InvoiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invoice

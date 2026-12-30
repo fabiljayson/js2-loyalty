@@ -9,6 +9,7 @@ from common.permissions import IsSuperAdmin
 from .models import Invoice, PaymentTransaction, Subscription, SubscriptionPlan
 from .serializers import (
     InvoiceSerializer,
+    PaymentTransactionAdminSerializer,
     PaymentTransactionSerializer,
     SubscriptionCreateSerializer,
     SubscriptionPlanSerializer,
@@ -90,6 +91,16 @@ class MerchantInvoiceListView(APIView):
             )
         invoices = Invoice.objects.filter(merchant=membership.merchant).order_by("-issued_at")
         return Response({"results": InvoiceSerializer(invoices, many=True).data})
+
+
+class AdminPaymentListView(APIView):
+    permission_classes = [IsSuperAdmin]
+
+    def get(self, request):
+        payments = PaymentTransaction.objects.select_related("merchant", "plan").order_by(
+            "-created_at"
+        )[:200]
+        return Response({"results": PaymentTransactionAdminSerializer(payments, many=True).data})
 
 
 class AdminPaymentConfirmView(APIView):

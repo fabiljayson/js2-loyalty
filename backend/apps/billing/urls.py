@@ -15,6 +15,11 @@ urlpatterns = [
         name="merchant-invoices",
     ),
     path(
+        "admin/payments",
+        views.AdminPaymentListView.as_view(),
+        name="admin-payments",
+    ),
+    path(
         "admin/payments/<uuid:payment_id>/confirm",
         views.AdminPaymentConfirmView.as_view(),
         name="admin-payment-confirm",
