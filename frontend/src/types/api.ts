@@ -1,3 +1,148 @@
 export type HealthResponse = {
   status: string;
 };
+
+export type User = {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  is_superuser: boolean;
+  date_joined: string;
+};
+
+export type Merchant = {
+  id: string;
+  slug: string;
+  legal_name: string;
+  display_name: string;
+  status: string;
+  country: string;
+  timezone: string;
+  phone: string;
+  email: string;
+  website: string;
+  role: string | null;
+  created_at: string;
+};
+
+export type ProgramVersionBrief = {
+  id: string;
+  version: number;
+  stamp_target: number;
+};
+
+export type MerchantProgram = {
+  id: string;
+  name: string;
+  description: string;
+  status: string;
+  current_version: ProgramVersionBrief | null;
+  created_at: string;
+};
+
+export type CustomerProgram = {
+  id: string;
+  name: string;
+  description: string;
+  merchant_name: string;
+  stamp_target: number | null;
+};
+
+export type LoyaltyCard = {
+  id: string;
+  program: string;
+  program_name: string;
+  merchant_name: string;
+  cycle_number: number;
+  status: string;
+  stamps_count: number;
+  stamp_target: number | null;
+  enrolled_version: string;
+  created_at: string;
+};
+
+export type QRTokenResponse = {
+  token: string;
+  expires_at: string;
+};
+
+export type StampResult = {
+  transaction_id: string;
+  stamps_count: number;
+  stamp_target: number;
+  completed: boolean;
+};
+
+export type DashboardStats = {
+  active_programs: number;
+  total_cards: number;
+  active_cards: number;
+  completed_cards: number;
+  unique_customers: number;
+  stamps_today: number;
+  stamps_7d: number;
+  stamps_30d: number;
+  stamps_30d_total: number;
+  rewards_unlocked: number;
+  rewards_redeemed: number;
+  redemptions_30d: number;
+};
+
+export type SubscriptionPlan = {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  price: string;
+  currency: string;
+  billing_interval: string;
+  limits: Record<string, number>;
+  sort_order: number;
+};
+
+export type Subscription = {
+  id: string;
+  plan: SubscriptionPlan;
+  status: string;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  grace_period_end: string | null;
+  cancelled_at: string | null;
+  created_at: string;
+};
+
+export type PaymentTransaction = {
+  id: string;
+  amount: string;
+  currency: string;
+  provider: string;
+  status: string;
+  payer_phone: string;
+  created_at: string;
+  confirmed_at: string | null;
+};
+
+export type Invoice = {
+  id: string;
+  invoice_number: string;
+  period_start: string | null;
+  period_end: string | null;
+  amount: string;
+  currency: string;
+  tax: string;
+  total: string;
+  status: string;
+  issued_at: string;
+};
+
+export type AppNotification = {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+  read_at: string | null;
+  created_at: string;
+};

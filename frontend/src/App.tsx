@@ -1,8 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
 
-import { GlassPanel } from './components/ui/GlassPanel';
+import { SessionProvider, useSession } from './auth/session';
+import { AppShell } from './components/AppShell';
+import { BillingPage } from './features/merchant/BillingPage';
+import { MerchantDashboardPage } from './features/merchant/DashboardPage';
+import { MerchantProgramsPage } from './features/merchant/ProgramsPage';
+import { CustomerCardsPage } from './features/customer/CardsPage';
+import { LoginPage } from './features/auth/LoginPage';
+import { RegisterPage } from './features/auth/RegisterPage';
 import { LandingPage } from './features/public-site/LandingPage';
+import { StaffScanPage } from './features/staff/ScanPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,23 +25,62 @@ const queryClient = new QueryClient({
 function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface px-6 text-foreground">
-      <GlassPanel className="max-w-md text-center">
+      <div className="glass max-w-md rounded-lg p-6 text-center">
         <h1 className="text-2xl font-bold">Page not found</h1>
         <p className="mt-2 text-foreground/80">The page you requested does not exist.</p>
-      </GlassPanel>
+      </div>
     </main>
   );
+}
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, isLoading } = useSession();
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-surface text-foreground/70">
+        Loading…
+      </main>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
+
+function AppIndexRedirect() {
+  const { isMerchantAdmin } = useSession();
+  return <Navigate to={isMerchantAdmin ? '/app/dashboard' : '/app/cards'} replace />;
 }
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <SessionProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="/app"
+              element={
+                <RequireAuth>
+                  <AppShell />
+                </RequireAuth>
+              }
+            >
+              <Route index element={<AppIndexRedirect />} />
+              <Route path="dashboard" element={<MerchantDashboardPage />} />
+              <Route path="programs" element={<MerchantProgramsPage />} />
+              <Route path="billing" element={<BillingPage />} />
+              <Route path="cards" element={<CustomerCardsPage />} />
+              <Route path="scan" element={<StaffScanPage />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </SessionProvider>
     </QueryClientProvider>
   );
 }
