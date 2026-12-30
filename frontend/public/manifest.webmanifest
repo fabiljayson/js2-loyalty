@@ -1,0 +1,11 @@
+{
+  "name": "JS2 Loyalty",
+  "short_name": "JS2 Loyalty",
+  "description": "Digital loyalty programs for merchants.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e0f2fe",
+  "theme_color": "#0ea5e9",
+  "icons": []
+}
