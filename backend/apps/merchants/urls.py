@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import invites, views
+from . import invites, locations, views
 
 urlpatterns = [
     path("auth/register/merchant", views.MerchantSignupView.as_view(), name="merchant-signup"),
@@ -11,4 +11,14 @@ urlpatterns = [
         name="staff-invite-create",
     ),
     path("invitations/accept", invites.StaffInviteAcceptView.as_view(), name="staff-invite-accept"),
+    path(
+        "merchants/me/locations",
+        locations.MerchantLocationListCreateView.as_view(),
+        name="merchant-locations",
+    ),
+    path(
+        "merchants/me/locations/<uuid:location_id>",
+        locations.MerchantLocationDetailView.as_view(),
+        name="merchant-location-detail",
+    ),
 ]
