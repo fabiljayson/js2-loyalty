@@ -9,6 +9,7 @@ from apps.loyalty.models import LoyaltyCard, LoyaltyProgram
 from apps.merchants.invites import _admin_membership, _error
 from apps.qr_codes import services as qr_services
 from apps.qr_codes.models import QRToken
+from apps.staff.services import can_perform
 
 from .models import Reward, RewardDefinition, RewardRedemption
 from .serializers import (
@@ -100,10 +101,14 @@ class StaffRedemptionView(APIView):
         card = token.card
         from apps.merchants.models import MerchantMembership
 
-        is_member = MerchantMembership.objects.filter(
-            merchant=card.merchant, user=request.user, status=MerchantMembership.Status.ACTIVE
-        ).exists()
-        if not is_member:
+        membership = (
+            MerchantMembership.objects.filter(
+                merchant=card.merchant, user=request.user, status=MerchantMembership.Status.ACTIVE
+            )
+            .select_related("staff_profile")
+            .first()
+        )
+        if membership is None:
             return _error(
                 "FORBIDDEN", "You are not authorized for this merchant.", status.HTTP_403_FORBIDDEN
             )
@@ -120,6 +125,12 @@ class StaffRedemptionView(APIView):
                         status.HTTP_400_BAD_REQUEST,
                     )
                 card = LoyaltyCard.objects.select_for_update().get(id=card.id)
+                if not can_perform(membership, "redeem", None):
+                    return _error(
+                        "FORBIDDEN",
+                        "You are not authorized to redeem for this merchant.",
+                        status.HTTP_403_FORBIDDEN,
+                    )
                 rewards_qs = Reward.objects.filter(
                     card=card, status=Reward.Status.UNLOCKED
                 ).select_related("definition")

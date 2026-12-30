@@ -10,6 +10,7 @@ from apps.merchants.models import MerchantMembership
 from apps.qr_codes import services
 from apps.qr_codes.models import QRToken
 from apps.rewards.services import unlock_rewards_for_card
+from apps.staff.services import can_perform
 
 
 class StampRequestSerializer(serializers.Serializer):
@@ -67,10 +68,14 @@ class StaffStampView(APIView):
             )
 
         card = token.card
-        is_member = MerchantMembership.objects.filter(
-            merchant=card.merchant, user=request.user, status=MerchantMembership.Status.ACTIVE
-        ).exists()
-        if not is_member:
+        membership = (
+            MerchantMembership.objects.filter(
+                merchant=card.merchant, user=request.user, status=MerchantMembership.Status.ACTIVE
+            )
+            .select_related("staff_profile")
+            .first()
+        )
+        if membership is None:
             return _error(
                 "FORBIDDEN", "You are not authorized for this merchant.", status.HTTP_403_FORBIDDEN
             )
@@ -99,6 +104,12 @@ class StaffStampView(APIView):
                             "Location not found for this merchant.",
                             status.HTTP_400_BAD_REQUEST,
                         )
+                if not can_perform(membership, "scan", location):
+                    return _error(
+                        "FORBIDDEN",
+                        "You are not authorized to scan for this location.",
+                        status.HTTP_403_FORBIDDEN,
+                    )
                 if purchase_amount is not None:
                     rule = card.enrolled_version.rules.filter(
                         trigger=LoyaltyRule.Trigger.PURCHASE

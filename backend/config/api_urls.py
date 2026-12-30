@@ -7,4 +7,5 @@ urlpatterns = [
     path("v1/", include("apps.loyalty.urls")),
     path("v1/", include("apps.qr_codes.urls")),
     path("v1/", include("apps.rewards.urls")),
+    path("v1/", include("apps.staff.urls")),
 ]
