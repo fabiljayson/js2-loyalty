@@ -28,6 +28,12 @@ INSTALLED_APPS = [
     "corsheaders",
     "drf_spectacular",
     "django_filters",
+    "apps.accounts",
+    "apps.tenants",
+    "apps.merchants",
+    "apps.customers",
+    "apps.legal",
+    "apps.audit",
 ]
 
 MIDDLEWARE = [
@@ -83,6 +89,8 @@ PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
     "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
 ]
+
+AUTH_USER_MODEL = "accounts.User"
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Africa/Douala"
