@@ -8,6 +8,8 @@ import { BillingPage } from './features/merchant/BillingPage';
 import { MerchantDashboardPage } from './features/merchant/DashboardPage';
 import { MerchantProgramsPage } from './features/merchant/ProgramsPage';
 import { CustomerCardsPage } from './features/customer/CardsPage';
+import { NotificationsPage } from './features/notifications/NotificationsPage';
+import { RewardsPage } from './features/rewards/RewardsPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { LandingPage } from './features/public-site/LandingPage';
@@ -75,6 +77,8 @@ export default function App() {
               <Route path="programs" element={<MerchantProgramsPage />} />
               <Route path="billing" element={<BillingPage />} />
               <Route path="cards" element={<CustomerCardsPage />} />
+              <Route path="rewards" element={<RewardsPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="scan" element={<StaffScanPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />

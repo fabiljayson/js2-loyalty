@@ -146,3 +146,36 @@ export type AppNotification = {
   read_at: string | null;
   created_at: string;
 };
+
+export type RewardDefinition = {
+  id: string;
+  program_id: string;
+  program_name: string;
+  name: string;
+  description: string;
+  reward_type: string;
+  value: string | null;
+  max_redemptions: number | null;
+  validity_days: number | null;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type Reward = {
+  id: string;
+  status: string;
+  definition_name: string;
+  reward_type: string;
+  value: string | null;
+  program_name: string;
+  merchant_name: string;
+  unlocked_at: string | null;
+  expires_at: string | null;
+  redeemed_at: string | null;
+};
+
+export type RedemptionResult = {
+  redemption_id: string;
+  reward_id: string;
+  reward_name: string;
+};

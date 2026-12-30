@@ -45,6 +45,12 @@ export function AppShell() {
             <NavLink to="/app/cards" className={linkClass}>
               My Cards
             </NavLink>
+            <NavLink to="/app/rewards" className={linkClass}>
+              Rewards
+            </NavLink>
+            <NavLink to="/app/notifications" className={linkClass}>
+              Alerts
+            </NavLink>
             <NavLink to="/app/scan" className={linkClass}>
               Scan
             </NavLink>
