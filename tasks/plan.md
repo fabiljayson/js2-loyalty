@@ -21,13 +21,13 @@ Build order: identity-tenancy → merchant-management → loyalty-engine → qr-
 ## Milestones
 
 - M0 Foundation: repo, backend/frontend scaffold, Docker, env, CI, docs — DONE
-- M1 Identity, tenancy, audit, legal foundation
-- M2 Merchant management + loyalty configuration
-- M3 QR + stamp/reward engine
-- M4 Subscriptions + payments
-- M5 Dashboards, analytics, notifications, PWA
-- M6 Admin, compliance, hardening
-- M7 QA + deployment preparation
+- M1 Identity, tenancy, audit, legal foundation — DONE
+- M2 Merchant management + loyalty configuration — DONE
+- M3 QR + stamp/reward engine — DONE
+- M4 Subscriptions + payments — DONE (manual payments; provider webhooks pending real credentials)
+- M5 Dashboards, analytics, notifications, PWA — DONE (offline stamp queue not feasible with 60s single-use QR tokens)
+- M6 Admin, compliance, hardening — DONE
+- M7 QA + deployment preparation — PENDING
 
 ## Boundaries
 

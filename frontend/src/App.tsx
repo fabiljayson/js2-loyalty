@@ -21,6 +21,7 @@ import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { SecurityPage } from './features/account/SecurityPage';
 import { LandingPage } from './features/public-site/LandingPage';
+import { LegalPage } from './features/legal/LegalPage';
 import { StaffScanPage } from './features/staff/ScanPage';
 
 const queryClient = new QueryClient({
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/invite/accept" element={<AcceptInvitePage />} />
+            <Route path="/legal" element={<LegalPage />} />
             <Route
               path="/app"
               element={

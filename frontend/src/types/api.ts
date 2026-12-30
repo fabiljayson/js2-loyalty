@@ -269,3 +269,24 @@ export type PlatformStats = {
   payments_succeeded_total: string;
   unread_notifications: number;
 };
+
+export type LegalDocumentSummary = {
+  id: string;
+  slug: string;
+  doc_type: string;
+  name: string;
+};
+
+export type LegalDocumentVersion = {
+  id: string;
+  locale: string;
+  version: string;
+  title: string;
+  body: string;
+  effective_at: string | null;
+  published_at: string | null;
+};
+
+export type LegalDocumentDetail = LegalDocumentSummary & {
+  version: LegalDocumentVersion | null;
+};

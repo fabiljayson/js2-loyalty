@@ -76,6 +76,9 @@ export function AppShell() {
             <NavLink to="/app/scan" className={linkClass}>
               Scan
             </NavLink>
+            <NavLink to="/legal" className={linkClass}>
+              Legal
+            </NavLink>
             <NavLink to="/app/security" className={linkClass}>
               Security
             </NavLink>
