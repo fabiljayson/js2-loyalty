@@ -217,3 +217,54 @@ export type StaffMember = {
   joined_at: string | null;
   profile: StaffProfile | null;
 };
+
+export type AdminMerchant = {
+  id: string;
+  slug: string;
+  legal_name: string;
+  display_name: string;
+  status: string;
+  country: string;
+  email: string;
+  owner_email: string | null;
+  created_at: string;
+};
+
+export type AdminPayment = {
+  id: string;
+  merchant_slug: string;
+  plan_name: string | null;
+  amount: string;
+  currency: string;
+  provider: string;
+  status: string;
+  payer_phone: string;
+  created_at: string;
+  confirmed_at: string | null;
+};
+
+export type AuditLogEntry = {
+  id: string;
+  actor_email: string | null;
+  actor_type: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  merchant_slug: string | null;
+  metadata: Record<string, unknown>;
+  ip_address: string | null;
+  created_at: string;
+};
+
+export type PlatformStats = {
+  merchants_total: number;
+  merchants_active: number;
+  merchants_pending: number;
+  users_total: number;
+  customers_total: number;
+  loyalty_cards_total: number;
+  stamp_transactions_total: number;
+  subscriptions_by_status: Record<string, number>;
+  payments_succeeded_total: string;
+  unread_notifications: number;
+};

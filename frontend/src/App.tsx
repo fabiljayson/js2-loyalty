@@ -4,11 +4,15 @@ import type { ReactNode } from 'react';
 
 import { SessionProvider, useSession } from './auth/session';
 import { AppShell } from './components/AppShell';
+import { AdminAuditPage } from './features/admin/AdminAuditPage';
+import { AdminDashboardPage } from './features/admin/AdminDashboardPage';
+import { AdminPaymentsPage } from './features/admin/AdminPaymentsPage';
 import { BillingPage } from './features/merchant/BillingPage';
 import { LocationsPage } from './features/merchant/LocationsPage';
 import { TeamPage } from './features/merchant/TeamPage';
 import { MerchantDashboardPage } from './features/merchant/DashboardPage';
 import { MerchantProgramsPage } from './features/merchant/ProgramsPage';
+import { SettingsPage } from './features/merchant/SettingsPage';
 import { CustomerCardsPage } from './features/customer/CardsPage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { RewardsPage } from './features/rewards/RewardsPage';
@@ -80,6 +84,10 @@ export default function App() {
               <Route path="billing" element={<BillingPage />} />
               <Route path="locations" element={<LocationsPage />} />
               <Route path="team" element={<TeamPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="admin" element={<AdminDashboardPage />} />
+              <Route path="admin/payments" element={<AdminPaymentsPage />} />
+              <Route path="admin/audit" element={<AdminAuditPage />} />
               <Route path="cards" element={<CustomerCardsPage />} />
               <Route path="rewards" element={<RewardsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />

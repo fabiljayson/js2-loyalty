@@ -46,6 +46,22 @@ export function AppShell() {
                 <NavLink to="/app/team" className={linkClass}>
                   Team
                 </NavLink>
+                <NavLink to="/app/settings" className={linkClass}>
+                  Settings
+                </NavLink>
+              </>
+            )}
+            {user?.is_superuser && (
+              <>
+                <NavLink to="/app/admin" className={linkClass}>
+                  Admin
+                </NavLink>
+                <NavLink to="/app/admin/payments" className={linkClass}>
+                  Payments
+                </NavLink>
+                <NavLink to="/app/admin/audit" className={linkClass}>
+                  Audit
+                </NavLink>
               </>
             )}
             <NavLink to="/app/cards" className={linkClass}>
