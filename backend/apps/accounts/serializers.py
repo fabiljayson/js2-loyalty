@@ -5,10 +5,25 @@ from apps.customers.models import CustomerProfile
 
 
 class UserSerializer(serializers.ModelSerializer):
+    has_2fa = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "email", "first_name", "last_name", "phone", "is_superuser", "date_joined"]
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "phone",
+            "is_superuser",
+            "has_2fa",
+            "date_joined",
+        ]
         read_only_fields = ["id", "email", "is_superuser", "date_joined"]
+
+    def get_has_2fa(self, obj):
+        device = getattr(obj, "two_factor_device", None)
+        return device is not None and device.confirmed
 
 
 class RegisterSerializer(serializers.ModelSerializer):

@@ -247,10 +247,10 @@ export function TeamPage() {
             {inviteToken && (
               <div className="mt-4 rounded-md border border-warning/40 bg-warning/10 p-3">
                 <p className="text-sm font-semibold text-foreground">
-                  Share this invite token with the new member (valid 7 days):
+                  Share this invite link with the new member (valid 7 days):
                 </p>
                 <code className="mt-2 block break-all rounded bg-white/70 p-2 text-xs">
-                  {inviteToken}
+                  {`${window.location.origin}/invite/accept?token=${inviteToken}`}
                 </code>
               </div>
             )}

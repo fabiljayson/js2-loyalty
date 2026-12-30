@@ -16,8 +16,10 @@ import { SettingsPage } from './features/merchant/SettingsPage';
 import { CustomerCardsPage } from './features/customer/CardsPage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { RewardsPage } from './features/rewards/RewardsPage';
+import { AcceptInvitePage } from './features/auth/AcceptInvitePage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
+import { SecurityPage } from './features/account/SecurityPage';
 import { LandingPage } from './features/public-site/LandingPage';
 import { StaffScanPage } from './features/staff/ScanPage';
 
@@ -70,6 +72,7 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/invite/accept" element={<AcceptInvitePage />} />
             <Route
               path="/app"
               element={
@@ -85,6 +88,7 @@ export default function App() {
               <Route path="locations" element={<LocationsPage />} />
               <Route path="team" element={<TeamPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="security" element={<SecurityPage />} />
               <Route path="admin" element={<AdminDashboardPage />} />
               <Route path="admin/payments" element={<AdminPaymentsPage />} />
               <Route path="admin/audit" element={<AdminAuditPage />} />

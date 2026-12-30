@@ -9,6 +9,7 @@ export type User = {
   last_name: string;
   phone: string;
   is_superuser: boolean;
+  has_2fa: boolean;
   date_joined: string;
 };
 

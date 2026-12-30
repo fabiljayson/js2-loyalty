@@ -76,6 +76,9 @@ export function AppShell() {
             <NavLink to="/app/scan" className={linkClass}>
               Scan
             </NavLink>
+            <NavLink to="/app/security" className={linkClass}>
+              Security
+            </NavLink>
           </nav>
           <div className="flex items-center gap-3 text-sm">
             <span className="font-semibold">
