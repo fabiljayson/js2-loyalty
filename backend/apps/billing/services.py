@@ -3,7 +3,10 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from apps.analytics.models import Notification
+from apps.analytics.services import notify_user
 from apps.audit.services import log_action
+from apps.merchants.models import MerchantMembership
 
 from .models import Invoice, PaymentTransaction, Subscription, SubscriptionEvent
 
@@ -117,6 +120,24 @@ def confirm_manual_payment(*, payment, admin_user, request=None):
             total=subscription.plan.price,
             status=Invoice.Status.PAID,
         )
+        owner = (
+            MerchantMembership.objects.filter(
+                merchant=subscription.merchant,
+                role=MerchantMembership.Role.OWNER,
+                status=MerchantMembership.Status.ACTIVE,
+            )
+            .select_related("user")
+            .first()
+        )
+        if owner is not None:
+            notify_user(
+                user=owner.user,
+                notification_type=Notification.Type.PAYMENT,
+                title="Subscription payment confirmed",
+                body=f"Payment {payment.id} confirmed. Your subscription is active.",
+                merchant=subscription.merchant,
+                data={"payment_id": str(payment.id), "subscription_id": str(subscription.id)},
+            )
         log_action(
             request=request,
             action="payment.confirmed",

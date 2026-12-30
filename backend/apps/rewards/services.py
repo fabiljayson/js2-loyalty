@@ -2,6 +2,9 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from apps.analytics.models import Notification
+from apps.analytics.services import notify_user
+
 from .models import Reward, RewardDefinition
 
 
@@ -26,4 +29,12 @@ def unlock_rewards_for_card(card):
         )
         if was_created:
             created.append(reward)
+            notify_user(
+                user=card.customer.user,
+                notification_type=Notification.Type.REWARD_UNLOCKED,
+                title=f"Reward unlocked: {definition.name}",
+                body="Your reward is ready to redeem.",
+                merchant=card.merchant,
+                data={"reward_id": str(reward.id), "card_id": str(card.id)},
+            )
     return created
