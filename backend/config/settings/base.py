@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.audit",
     "apps.loyalty",
     "apps.qr_codes",
+    "apps.rewards",
 ]
 
 MIDDLEWARE = [

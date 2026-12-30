@@ -9,6 +9,7 @@ from apps.loyalty.models import LoyaltyCard, LoyaltyRule, StampTransaction
 from apps.merchants.models import MerchantMembership
 from apps.qr_codes import services
 from apps.qr_codes.models import QRToken
+from apps.rewards.services import unlock_rewards_for_card
 
 
 class StampRequestSerializer(serializers.Serializer):
@@ -28,7 +29,9 @@ class CustomerQRTokenView(APIView):
             return _error(
                 "CUSTOMER_NOT_FOUND", "No customer profile found.", status.HTTP_404_NOT_FOUND
             )
-        card = profile.loyalty_cards.filter(id=card_id, status=LoyaltyCard.Status.ACTIVE).first()
+        card = profile.loyalty_cards.filter(
+            id=card_id, status__in=[LoyaltyCard.Status.ACTIVE, LoyaltyCard.Status.COMPLETED]
+        ).first()
         if card is None:
             return _error("NOT_FOUND", "Card not found.", status.HTTP_404_NOT_FOUND)
         raw_token, expires_at = services.issue_token(card=card, user=request.user, request=request)
@@ -101,6 +104,8 @@ class StaffStampView(APIView):
                     card.completed_at = timezone.now()
                     completed = True
                 card.save(update_fields=["stamps_count", "status", "completed_at", "updated_at"])
+                if completed:
+                    unlock_rewards_for_card(card)
                 token.status = QRToken.Status.CONSUMED
                 token.consumed_by = request.user
                 token.consumed_action = "stamp"
