@@ -42,6 +42,49 @@ class StaffProfileUpdateSerializer(serializers.Serializer):
     location_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
 
 
+class StaffMemberSerializer(serializers.ModelSerializer):
+    id = serializers.UUIDField(read_only=True)
+    email = serializers.CharField(source="user.email", read_only=True)
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+    profile = serializers.SerializerMethodField()
+
+    class Meta:
+        model = MerchantMembership
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "status",
+            "joined_at",
+            "profile",
+        ]
+
+    def get_profile(self, obj):
+        profile = getattr(obj, "staff_profile", None)
+        if profile is None:
+            return None
+        return StaffProfileSerializer(profile).data
+
+
+class StaffListView(APIView):
+    def get(self, request):
+        membership_admin = _admin_membership(request)
+        if membership_admin is None:
+            return _error(
+                "MERCHANT_NOT_FOUND", "No merchant membership found.", status.HTTP_404_NOT_FOUND
+            )
+        members = (
+            MerchantMembership.objects.filter(merchant=membership_admin.merchant)
+            .select_related("user", "staff_profile")
+            .prefetch_related("staff_profile__locations")
+            .order_by("-created_at")
+        )
+        return Response({"results": StaffMemberSerializer(members, many=True).data})
+
+
 class StaffProfileUpdateView(APIView):
     def post(self, request, membership_id):
         membership_admin = _admin_membership(request)

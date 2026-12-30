@@ -179,3 +179,41 @@ export type RedemptionResult = {
   reward_id: string;
   reward_name: string;
 };
+
+export type MerchantLocation = {
+  id: string;
+  name: string;
+  slug: string;
+  address: string;
+  city: string;
+  country: string;
+  phone: string;
+  status: string;
+  is_primary: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type StaffProfile = {
+  id: string;
+  membership_id: string;
+  email: string;
+  role: string;
+  can_scan: boolean;
+  can_redeem: boolean;
+  can_view_transactions: boolean;
+  has_all_locations: boolean;
+  is_active: boolean;
+  location_ids: string[];
+};
+
+export type StaffMember = {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: string;
+  status: string;
+  joined_at: string | null;
+  profile: StaffProfile | null;
+};

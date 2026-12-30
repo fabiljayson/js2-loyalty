@@ -40,6 +40,12 @@ export function AppShell() {
                 <NavLink to="/app/billing" className={linkClass}>
                   Billing
                 </NavLink>
+                <NavLink to="/app/locations" className={linkClass}>
+                  Locations
+                </NavLink>
+                <NavLink to="/app/team" className={linkClass}>
+                  Team
+                </NavLink>
               </>
             )}
             <NavLink to="/app/cards" className={linkClass}>

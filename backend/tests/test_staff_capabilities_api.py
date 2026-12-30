@@ -110,3 +110,21 @@ def test_staff_capabilities_enforced():
     token3 = issue_token(customer, card["id"])
     denied2 = staff2.post(STAMP_URL, {"qr_token": token3}, format="json")
     assert denied2.status_code == 403
+
+
+def test_staff_list_endpoint():
+    owner = merchant_client("team-shop", "team-owner@example.com")
+    invite_staff(owner, "team-staff@example.com")
+
+    listing = owner.get("/api/v1/merchants/me/staff")
+    assert listing.status_code == 200
+    results = listing.data["results"]
+    assert len(results) == 2
+    roles = {member["role"] for member in results}
+    assert roles == {"owner", "staff"}
+    staff_member = next(m for m in results if m["role"] == "staff")
+    assert staff_member["email"] == "team-staff@example.com"
+    assert staff_member["profile"] is None
+
+    staff_only = staff_client("team-staff@example.com")
+    assert staff_only.get("/api/v1/merchants/me/staff").status_code == 404

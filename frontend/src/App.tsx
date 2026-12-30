@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import { SessionProvider, useSession } from './auth/session';
 import { AppShell } from './components/AppShell';
 import { BillingPage } from './features/merchant/BillingPage';
+import { LocationsPage } from './features/merchant/LocationsPage';
+import { TeamPage } from './features/merchant/TeamPage';
 import { MerchantDashboardPage } from './features/merchant/DashboardPage';
 import { MerchantProgramsPage } from './features/merchant/ProgramsPage';
 import { CustomerCardsPage } from './features/customer/CardsPage';
@@ -76,6 +78,8 @@ export default function App() {
               <Route path="dashboard" element={<MerchantDashboardPage />} />
               <Route path="programs" element={<MerchantProgramsPage />} />
               <Route path="billing" element={<BillingPage />} />
+              <Route path="locations" element={<LocationsPage />} />
+              <Route path="team" element={<TeamPage />} />
               <Route path="cards" element={<CustomerCardsPage />} />
               <Route path="rewards" element={<RewardsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
