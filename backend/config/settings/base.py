@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.customers",
     "apps.legal",
     "apps.audit",
+    "apps.loyalty",
 ]
 
 MIDDLEWARE = [

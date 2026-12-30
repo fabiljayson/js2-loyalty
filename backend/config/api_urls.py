@@ -4,4 +4,5 @@ urlpatterns = [
     path("v1/", include("apps.accounts.urls")),
     path("v1/", include("apps.merchants.urls")),
     path("v1/", include("apps.legal.urls")),
+    path("v1/", include("apps.loyalty.urls")),
 ]
