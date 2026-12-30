@@ -14,6 +14,10 @@ from apps.rewards.services import unlock_rewards_for_card
 
 class StampRequestSerializer(serializers.Serializer):
     qr_token = serializers.CharField()
+    purchase_amount = serializers.DecimalField(
+        max_digits=12, decimal_places=2, required=False, allow_null=True
+    )
+    location_id = serializers.UUIDField(required=False, allow_null=True)
 
 
 def _error(code, message, status_code):
@@ -82,7 +86,42 @@ class StaffStampView(APIView):
                         status.HTTP_400_BAD_REQUEST,
                     )
                 card = LoyaltyCard.objects.select_for_update().get(id=card.id)
-                rule = card.enrolled_version.rules.filter(trigger=LoyaltyRule.Trigger.VISIT).first()
+                data = serializer.validated_data
+                purchase_amount = data.get("purchase_amount")
+                location = None
+                if data.get("location_id"):
+                    location = card.merchant.locations.filter(
+                        id=data["location_id"], status="active"
+                    ).first()
+                    if location is None:
+                        return _error(
+                            "INVALID_LOCATION",
+                            "Location not found for this merchant.",
+                            status.HTTP_400_BAD_REQUEST,
+                        )
+                if purchase_amount is not None:
+                    rule = card.enrolled_version.rules.filter(
+                        trigger=LoyaltyRule.Trigger.PURCHASE
+                    ).first()
+                    if rule is None:
+                        return _error(
+                            "NO_PURCHASE_RULE",
+                            "This program has no purchase rule.",
+                            status.HTTP_400_BAD_REQUEST,
+                        )
+                    if (
+                        rule.min_purchase_amount is not None
+                        and purchase_amount < rule.min_purchase_amount
+                    ):
+                        return _error(
+                            "BELOW_MINIMUM",
+                            "Purchase amount is below the rule minimum.",
+                            status.HTTP_400_BAD_REQUEST,
+                        )
+                else:
+                    rule = card.enrolled_version.rules.filter(
+                        trigger=LoyaltyRule.Trigger.VISIT
+                    ).first()
                 delta = rule.stamps_per_event if rule else 1
                 txn = StampTransaction.objects.create(
                     merchant=card.merchant,
@@ -91,6 +130,8 @@ class StaffStampView(APIView):
                     rule=rule,
                     type=StampTransaction.Type.EARN,
                     stamps_delta=delta,
+                    purchase_amount=purchase_amount,
+                    location=location,
                     actor_user=request.user,
                     idempotency_key=idempotency_key,
                 )

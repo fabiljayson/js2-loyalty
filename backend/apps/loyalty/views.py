@@ -4,7 +4,7 @@ from rest_framework.views import APIView
 
 from apps.merchants.invites import _admin_membership, _error
 
-from .models import LoyaltyProgram
+from .models import LoyaltyProgram, StampTransaction
 from .serializers import (
     CardEnrollSerializer,
     CustomerProgramSerializer,
@@ -12,7 +12,12 @@ from .serializers import (
     MerchantProgramCreateSerializer,
     MerchantProgramSerializer,
 )
-from .services import create_program_with_version, enroll_customer, publish_program
+from .services import (
+    create_program_with_version,
+    enroll_customer,
+    publish_program,
+    reverse_stamp_transaction,
+)
 
 
 class MerchantProgramListCreateView(APIView):
@@ -114,4 +119,31 @@ class CustomerCardListCreateView(APIView):
         return Response(
             LoyaltyCardSerializer(card).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class MerchantStampReverseView(APIView):
+    def post(self, request, transaction_id):
+        membership = _admin_membership(request)
+        if membership is None:
+            return _error(
+                "MERCHANT_NOT_FOUND", "No merchant membership found.", status.HTTP_404_NOT_FOUND
+            )
+        txn = StampTransaction.objects.filter(
+            merchant=membership.merchant, id=transaction_id, type=StampTransaction.Type.EARN
+        ).first()
+        if txn is None:
+            return _error("NOT_FOUND", "Stamp transaction not found.", status.HTTP_404_NOT_FOUND)
+        try:
+            reversal = reverse_stamp_transaction(txn=txn, actor_user=request.user, request=request)
+        except ValueError as exc:
+            return _error("INVALID_STATE", str(exc), status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {
+                "id": str(reversal.id),
+                "stamps_delta": reversal.stamps_delta,
+                "card_stamps_count": reversal.card.stamps_count,
+                "card_status": reversal.card.status,
+            },
+            status=status.HTTP_201_CREATED,
         )

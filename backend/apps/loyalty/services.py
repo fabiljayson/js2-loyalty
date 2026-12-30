@@ -3,7 +3,7 @@ from django.utils import timezone
 
 from apps.audit.services import log_action
 
-from .models import LoyaltyCard, LoyaltyProgram, LoyaltyRule, ProgramVersion
+from .models import LoyaltyCard, LoyaltyProgram, LoyaltyRule, ProgramVersion, StampTransaction
 
 
 def create_program_with_version(*, merchant, data, actor_user=None, request=None):
@@ -83,3 +83,46 @@ def enroll_customer(*, profile, program):
             status=LoyaltyCard.Status.ACTIVE,
         )
         return card, True
+
+
+def reverse_stamp_transaction(*, txn, actor_user=None, request=None):
+    if txn.type != StampTransaction.Type.EARN:
+        raise ValueError("Only earn transactions can be reversed")
+    reversal_key = f"reversal-{txn.id}"
+    if StampTransaction.objects.filter(
+        merchant=txn.merchant, idempotency_key=reversal_key
+    ).exists():
+        raise ValueError("This transaction was already reversed")
+    with transaction.atomic():
+        card = LoyaltyCard.objects.select_for_update().get(id=txn.card_id)
+        reversal = StampTransaction.objects.create(
+            merchant=txn.merchant,
+            card=card,
+            program_version=txn.program_version,
+            rule=txn.rule,
+            type=StampTransaction.Type.REVERSAL,
+            stamps_delta=-txn.stamps_delta,
+            purchase_amount=txn.purchase_amount,
+            location=txn.location,
+            actor_user=actor_user,
+            idempotency_key=reversal_key,
+            external_reference=str(txn.id),
+        )
+        card.stamps_count = max(0, card.stamps_count + reversal.stamps_delta)
+        if (
+            card.status == LoyaltyCard.Status.COMPLETED
+            and card.stamps_count < card.enrolled_version.stamp_target
+        ):
+            card.status = LoyaltyCard.Status.ACTIVE
+            card.completed_at = None
+        card.save(update_fields=["stamps_count", "status", "completed_at", "updated_at"])
+        log_action(
+            request=request,
+            action="stamp.reversed",
+            entity_type="stamp_transaction",
+            entity_id=reversal.id,
+            actor_user=actor_user,
+            actor_type="user" if actor_user else "system",
+            merchant=txn.merchant,
+        )
+        return reversal

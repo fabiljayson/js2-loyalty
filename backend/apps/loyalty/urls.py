@@ -17,4 +17,9 @@ urlpatterns = [
         "customers/me/programs", views.CustomerProgramListView.as_view(), name="customer-programs"
     ),
     path("customers/me/cards", views.CustomerCardListCreateView.as_view(), name="customer-cards"),
+    path(
+        "merchants/me/stamp-transactions/<uuid:transaction_id>/reverse",
+        views.MerchantStampReverseView.as_view(),
+        name="merchant-stamp-reverse",
+    ),
 ]
