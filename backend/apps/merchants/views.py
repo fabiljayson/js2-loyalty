@@ -10,6 +10,7 @@ from apps.accounts.serializers import UserSerializer
 from apps.audit.services import log_action
 from apps.merchants.models import Merchant, MerchantMembership
 from apps.merchants.serializers import MerchantSerializer, MerchantSignupSerializer
+from common.permissions import IsSuperAdmin
 
 ADMIN_ROLES = {MerchantMembership.Role.OWNER, MerchantMembership.Role.ADMIN}
 
@@ -118,3 +119,42 @@ class MerchantMeView(APIView):
         return Response(
             MerchantSerializer(membership.merchant, context={"membership": membership}).data
         )
+
+
+class AdminMerchantStatusView(APIView):
+    permission_classes = [IsSuperAdmin]
+    ALLOWED_STATUSES = {Merchant.Status.ACTIVE, Merchant.Status.SUSPENDED}
+
+    def post(self, request, merchant_id):
+        new_status = request.data.get("status")
+        if new_status not in self.ALLOWED_STATUSES:
+            return Response(
+                {
+                    "error": {
+                        "code": "INVALID_STATUS",
+                        "message": "Status must be active or suspended.",
+                        "details": {},
+                    }
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        merchant = Merchant.objects.filter(id=merchant_id, deleted_at__isnull=True).first()
+        if merchant is None:
+            return Response(
+                {"error": {"code": "NOT_FOUND", "message": "Merchant not found.", "details": {}}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        old_status = merchant.status
+        merchant.status = new_status
+        merchant.save(update_fields=["status", "updated_at"])
+        log_action(
+            request=request,
+            action="admin.merchant_status_changed",
+            entity_type="merchant",
+            entity_id=merchant.id,
+            actor_user=request.user,
+            actor_type="user",
+            merchant=merchant,
+            metadata={"from": old_status, "to": new_status},
+        )
+        return Response(MerchantSerializer(merchant).data)

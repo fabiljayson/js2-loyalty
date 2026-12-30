@@ -6,6 +6,11 @@ urlpatterns = [
     path("auth/register/merchant", views.MerchantSignupView.as_view(), name="merchant-signup"),
     path("merchants/me", views.MerchantMeView.as_view(), name="merchant-me"),
     path(
+        "admin/merchants/<uuid:merchant_id>/status",
+        views.AdminMerchantStatusView.as_view(),
+        name="admin-merchant-status",
+    ),
+    path(
         "merchants/me/staff/invitations",
         invites.StaffInviteCreateView.as_view(),
         name="staff-invite-create",
