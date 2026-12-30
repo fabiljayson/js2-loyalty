@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.qr_codes",
     "apps.rewards",
     "apps.staff",
+    "apps.billing",
 ]
 
 MIDDLEWARE = [
